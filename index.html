@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPS-BMS | Deep RFP Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-custom { background-color: #1a252f; }
+        .card-custom { border: none; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; background: white; }
+        .upload-zone { border: 2px dashed #3498db; border-radius: 10px; padding: 40px; text-align: center; cursor: pointer; background: #ebf5fb; }
+        
+        /* NEW: Reasoning List Styling */
+        .reasoning-list-item { font-size: 14.5px; padding: 12px; border-left: 4px solid #3498db; margin-bottom: 8px; background-color: #f8f9fa; border-radius: 4px; }
+        
+        .severity-Critical { background-color: #ffe0e3; color: #e74c3c; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; }
+        .severity-Moderate { background-color: #fef9e7; color: #f39c12; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; }
+        .severity-Low { background-color: #e8f8f5; color: #27ae60; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px; }
+
+        .evidence-box { background-color: #eef2f5; border-left: 3px solid #34495e; padding: 8px; font-size: 12px; font-style: italic; color: #333;}
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-custom shadow-sm p-3">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="#"><i class="fas fa-microchip"></i> SPS Enterprise RFP Intelligence</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div id="upload-section" class="card-custom p-5 mx-auto" style="max-width: 600px;">
+            <h5 class="text-center mb-4" style="color:#2c3e50;">Upload RFP for Deep Logic Extraction</h5>
+            <form id="uploadForm">
+                <div class="upload-zone mb-3" onclick="document.getElementById('rfpFile').click()">
+                    <i class="fas fa-file-pdf fa-3x mb-3" style="color: #3498db;"></i>
+                    <h6>Select Document</h6>
+                    <input type="file" id="rfpFile" class="d-none" accept=".pdf,.docx,.txt" required>
+                </div>
+                <p id="fileName" class="text-center fw-bold text-primary"></p>
+                <button type="submit" class="btn btn-primary w-100 fw-bold p-2" id="btnRun">Run Intelligence Engine</button>
+            </form>
+            <div id="loader" class="text-center d-none mt-3"><div class="spinner-border text-primary"></div></div>
+        </div>
+
+        <div id="dashboard-section" class="d-none">
+            
+            <div class="row mb-2">
+                <div class="col-12">
+                    <div class="card-custom p-4 border-left" style="border-left: 5px solid #2ecc71;" id="reasoning-card">
+                        <h5 class="fw-bold text-dark mb-3"><i class="fas fa-brain text-primary"></i> Detailed AI Decision Breakdown</h5>
+                        <p class="text-muted fw-bold" id="ai-reasoning"></p>
+                        <hr>
+                        <h6 class="fw-bold mb-3 text-secondary">Step-by-Step Logic (Why this was Approved or Rejected):</h6>
+                        <div id="decision-factors-list">
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row text-center mb-2">
+                <div class="col-md-3"><div class="card-custom p-3 border-bottom border-primary border-4"><h6 class="text-muted">Fit Score</h6><h3 class="text-primary" id="kpi-score">0%</h3></div></div>
+                <div class="col-md-3"><div class="card-custom p-3 border-bottom border-danger border-4"><h6 class="text-muted">Risk Level</h6><h3 class="text-danger" id="kpi-risk">-</h3></div></div>
+                <div class="col-md-3"><div class="card-custom p-3 border-bottom border-warning border-4"><h6 class="text-muted">Critical Violations</h6><h3 class="text-warning" id="kpi-missing">0</h3></div></div>
+                <div class="col-md-3"><div class="card-custom p-3 border-bottom border-dark border-4"><h6 class="text-muted">Final Decision</h6><h4 class="mt-2 fw-bold" id="kpi-decision">NO-GO</h4></div></div>
+            </div>
+
+            <div class="row mb-2">
+                <div class="col-md-6"><div class="card-custom p-3 h-100"><h6 class="fw-bold text-secondary text-center">Capability Map</h6><canvas id="radarChart" height="200"></canvas></div></div>
+                <div class="col-md-6"><div class="card-custom p-3 h-100"><h6 class="fw-bold text-secondary text-center">RFP Keyword Focus</h6><canvas id="barChart" height="200"></canvas></div></div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card-custom p-4">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-list-check"></i> Complete Compliance & Evidence Matrix</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="12%">Department</th>
+                                        <th width="15%">Rule Evaluated</th>
+                                        <th width="10%">Status</th>
+                                        <th width="8%">Severity</th>
+                                        <th width="35%">Extracted Evidence (From RFP)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detail-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let radarChartInstance = null;
+        let barChartInstance = null;
+
+        document.getElementById('rfpFile').addEventListener('change', e => {
+            document.getElementById('fileName').innerText = e.target.files[0]?.name || "";
+        });
+
+        document.getElementById('uploadForm').addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('loader').classList.remove('d-none');
+            document.getElementById('btnRun').classList.add('disabled');
+            
+            const formData = new FormData();
+            formData.append('rfp_document', document.getElementById('rfpFile').files[0]);
+
+            fetch('/api/analyze-rfp', { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('upload-section').classList.add('d-none');
+                document.getElementById('dashboard-section').classList.remove('d-none');
+
+                // Update KPIs
+                document.getElementById('kpi-score').innerText = data.fit_score + "%";
+                document.getElementById('kpi-risk').innerText = data.risk_level;
+                document.getElementById('kpi-missing').innerText = data.critical_missing_items;
+                document.getElementById('kpi-decision').innerText = data.overall_decision;
+                document.getElementById('ai-reasoning').innerText = data.decision_reasoning;
+
+                // Colorize the Main Breakdown Card based on decision
+                const reasoningCard = document.getElementById('reasoning-card');
+                if(data.overall_decision.includes("NO-GO")) {
+                    reasoningCard.style.borderLeft = "5px solid #e74c3c";
+                    document.getElementById('kpi-decision').classList.add('text-danger');
+                }
+
+                // NEW: Populate Detailed Decision Factors List
+                const factorsList = document.getElementById('decision-factors-list');
+                factorsList.innerHTML = "";
+                data.decision_factors.forEach(factor => {
+                    let borderCol = factor.includes("✅") ? "#2ecc71" : factor.includes("❌") ? "#e74c3c" : "#f39c12";
+                    factorsList.innerHTML += `<div class="reasoning-list-item" style="border-left-color: ${borderCol};">${factor}</div>`;
+                });
+
+                // Graphs
+                if(radarChartInstance) radarChartInstance.destroy();
+                radarChartInstance = new Chart(document.getElementById('radarChart').getContext('2d'), {
+                    type: 'radar',
+                    data: { labels: ['Tech', 'Finance', 'Legal', 'Ops'], datasets: [{ label: 'Match %', data: [data.category_scores.technical, data.category_scores.financial, data.category_scores.legal, data.category_scores.operations], backgroundColor: 'rgba(52, 152, 219, 0.2)', borderColor: '#3498db', borderWidth: 2 }] },
+                    options: { scales: { r: { beginAtZero: true, max: 100 } } }
+                });
+
+                if(barChartInstance) barChartInstance.destroy();
+                barChartInstance = new Chart(document.getElementById('barChart').getContext('2d'), {
+                    type: 'bar',
+                    data: { labels: Object.keys(data.key_focus_areas), datasets: [{ label: 'Word Mentions', data: Object.values(data.key_focus_areas), backgroundColor: '#2ecc71' }] }
+                });
+
+                // Table
+                const tbody = document.getElementById('detail-table-body');
+                tbody.innerHTML = "";
+                data.checklist.forEach(item => {
+                    let statusColor = item.status === "Pass" ? "#198754" : item.status === "Fail" ? "#dc3545" : "#6c757d";
+                    let evidenceHtml = item.evidence !== "N/A" ? `<div class="evidence-box">"${item.evidence}"</div>` : `<span class="text-muted" style="font-size:12px;">No text evidence found in document.</span>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="fw-bold" style="font-size:13px;">${item.department}</td>
+                            <td style="font-size:13px;">${item.rule}</td>
+                            <td style="color: ${statusColor}; font-weight: bold;">${item.status}</td>
+                            <td><span class="severity-${item.severity}">${item.severity}</span></td>
+                            <td>${evidenceHtml}</td>
+                        </tr>
+                    `;
+                });
+            }).catch(err => alert("Error: " + err));
+        });
+    </script>
+</body>
+</html>

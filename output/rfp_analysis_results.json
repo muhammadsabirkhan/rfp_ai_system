@@ -1,0 +1,158 @@
+{
+    "rfp_title": "SPS SecureDesk AI Enterprise Helpdesk",
+    "requirements": [
+        {
+            "id": "REQ-001",
+            "category": "Functional",
+            "description": "Support Email, Web form, and AI chat channels.",
+            "is_mandatory": true,
+            "capability_match": "Fully Supported",
+            "match_score": 100
+        },
+        {
+            "id": "REQ-002",
+            "category": "Functional",
+            "description": "One ticket record and one timeline per issue.",
+            "is_mandatory": true,
+            "capability_match": "Fully Supported",
+            "match_score": 100
+        },
+        {
+            "id": "REQ-003",
+            "category": "Non-Functional",
+            "description": "Match SPS branding, professional clean layout, primary blues.",
+            "is_mandatory": true,
+            "capability_match": "Fully Supported",
+            "match_score": 95
+        },
+        {
+            "id": "REQ-004",
+            "category": "Security",
+            "description": "Access and security approvals never auto-approved by AI.",
+            "is_mandatory": true,
+            "capability_match": "Fully Supported",
+            "match_score": 100
+        },
+        {
+            "id": "REQ-005",
+            "category": "Financial",
+            "description": "Payment terms must align with NET30.",
+            "is_mandatory": true,
+            "capability_match": "Fully Supported",
+            "match_score": 100
+        },
+        {
+            "id": "REQ-006",
+            "category": "Legal",
+            "description": "Insurance requirements capped at $5M limit.",
+            "is_mandatory": true,
+            "capability_match": "Fully Supported",
+            "match_score": 100
+        }
+    ],
+    "compliance_checklists": [
+        {
+            "department": "Accounting & Finance",
+            "action_required": "Review payment schedule. GO if NET30, escalate if more.",
+            "status": "Pending",
+            "priority": "Critical",
+            "due_date": "2026-06-30"
+        },
+        {
+            "department": "Accounting & Finance",
+            "action_required": "Confirm Unaudited Financial Statements and <= $5M Insurance.",
+            "status": "Approved",
+            "priority": "High",
+            "due_date": "2026-06-30"
+        },
+        {
+            "department": "Accounting & Finance",
+            "action_required": "Assess Profitability Analysis and Bid Bond requirements.",
+            "status": "Pending",
+            "priority": "High",
+            "due_date": "2026-07-01"
+        },
+        {
+            "department": "Legal Team",
+            "action_required": "Verify State Registration and E-Verify system requirements.",
+            "status": "Pending",
+            "priority": "Critical",
+            "due_date": "2026-07-02"
+        },
+        {
+            "department": "Legal Team",
+            "action_required": "Review Contractual Obligations, liability limits, and dispute resolution.",
+            "status": "Pending",
+            "priority": "High",
+            "due_date": "2026-07-02"
+        },
+        {
+            "department": "Legal Team",
+            "action_required": "Check Eligibility Criteria (Experience, Financials) and Capability.",
+            "status": "Approved",
+            "priority": "Medium",
+            "due_date": "2026-07-03"
+        },
+        {
+            "department": "Operations",
+            "action_required": "Complete Required Forms: Tax ID, MBE, Workers Comp, Business with Iran.",
+            "status": "Pending",
+            "priority": "Critical",
+            "due_date": "2026-07-05"
+        },
+        {
+            "department": "Operations",
+            "action_required": "Verify Signatory Authority, Vendor Registration, and Submission Deadlines.",
+            "status": "Pending",
+            "priority": "High",
+            "due_date": "2026-07-06"
+        },
+        {
+            "department": "Technical Team",
+            "action_required": "Ensure Scope aligns with SPS capabilities (IAM, cybersecurity).",
+            "status": "Approved",
+            "priority": "Critical",
+            "due_date": "2026-07-01"
+        },
+        {
+            "department": "Technical Team",
+            "action_required": "Assess Security Considerations (encryption, data protection) & Integration Needs.",
+            "status": "Pending",
+            "priority": "High",
+            "due_date": "2026-07-04"
+        }
+    ],
+    "deliverables": [
+        {
+            "name": "Email Integration Module",
+            "description": "Inbound/outbound IMAP/SMTP processing with ticket threading",
+            "estimated_hours": 120,
+            "responsible_team": "Backend Team"
+        },
+        {
+            "name": "Web Form Portal",
+            "description": "Authenticated and guest web submission forms",
+            "estimated_hours": 80,
+            "responsible_team": "Frontend Team"
+        },
+        {
+            "name": "AI Chat Assistant",
+            "description": "Knowledge-base grounded triage assistant",
+            "estimated_hours": 150,
+            "responsible_team": "AI Engineering"
+        },
+        {
+            "name": "SPS Dashboard",
+            "description": "Agent and admin tracking interface",
+            "estimated_hours": 100,
+            "responsible_team": "Full Stack Team"
+        }
+    ],
+    "assessment": {
+        "opportunity_score": 92,
+        "win_probability": 85.5,
+        "recommendation": "GO",
+        "strategic_value": "High - Aligns perfectly with core AI, Identity & Access Management (IAM), and cybersecurity competencies.",
+        "risk_level": "Low"
+    }
+}
